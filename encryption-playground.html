@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encryption Playground - W15D1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ec4899;
+        }
+
+        .back-link {
+            color: #a0aec0;
+            text-decoration: none;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .intro {
+            background: rgba(236, 72, 153, 0.1);
+            border: 1px solid #ec4899;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .intro h2 {
+            color: #f472b6;
+            margin-bottom: 10px;
+        }
+
+        .intro p {
+            color: #a0aec0;
+            line-height: 1.7;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            padding: 12px 24px;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover {
+            color: #fff;
+            border-color: #ec4899;
+        }
+
+        .tab.active {
+            background: rgba(236, 72, 153, 0.2);
+            border-color: #ec4899;
+            color: #fff;
+        }
+
+        .tab-content {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0 15px 15px 15px;
+            padding: 30px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .demo-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .panel h3 {
+            color: #f472b6;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #a0aec0;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+            border: none;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn.secondary {
+            background: transparent;
+            border: 2px solid #ec4899;
+        }
+
+        .output-box {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            min-height: 80px;
+            border: 1px solid #30363d;
+        }
+
+        .visual-demo {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .visual-demo h3 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .https-visual {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .endpoint {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .endpoint-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .endpoint-label {
+            font-size: 0.9rem;
+            color: #a0aec0;
+        }
+
+        .data-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-packet {
+            background: rgba(236, 72, 153, 0.2);
+            border: 2px solid #ec4899;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            animation: flow 2s ease-in-out infinite;
+        }
+
+        .data-packet.encrypted {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+
+        @keyframes flow {
+            0%, 100% { transform: translateX(-20px); opacity: 0.5; }
+            50% { transform: translateX(20px); opacity: 1; }
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            color: #475569;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-table th {
+            background: rgba(236, 72, 153, 0.1);
+            color: #f472b6;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .badge-secure {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .badge-insecure {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+        }
+
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .comment { color: #8b949e; }
+        .code-block .function { color: #d2a8ff; }
+
+        .concept-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .concept-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .concept-card h4 {
+            color: #f472b6;
+            margin-bottom: 10px;
+        }
+
+        .concept-card p {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .demo-section {
+                grid-template-columns: 1fr;
+            }
+
+            .https-visual {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">< Back to Hub</a>
+        <h1>Encryption Playground</h1>
+        <div></div>
+    </div>
+
+    <div class="container">
+        <div class="intro">
+            <h2>Understanding Encryption</h2>
+            <p>Encryption protects data by transforming it into an unreadable format. Only those with the correct key can decrypt and read the original data. This playground demonstrates encryption concepts for protecting data in transit and at rest.</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('symmetric')">Symmetric Encryption</div>
+            <div class="tab" onclick="showTab('https')">HTTPS / TLS</div>
+            <div class="tab" onclick="showTab('hashing')">Password Hashing</div>
+            <div class="tab" onclick="showTab('field')">Field-Level Encryption</div>
+        </div>
+
+        <!-- Symmetric Encryption Tab -->
+        <div class="tab-content active" id="tab-symmetric">
+            <div class="demo-section">
+                <div class="panel">
+                    <h3>Encrypt Data</h3>
+                    <div class="input-group">
+                        <label>Secret Key (for demo only - never share real keys!)</label>
+                        <input type="text" id="encryptKey" value="my-secret-key-123" maxlength="32">
+                    </div>
+                    <div class="input-group">
+                        <label>Plain Text</label>
+                        <textarea id="plainText" placeholder="Enter text to encrypt...">API_KEY=sk-secret-12345</textarea>
+                    </div>
+                    <button class="btn" onclick="encryptData()">Encrypt</button>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label>Encrypted Result (Base64)</label>
+                        <div class="output-box" id="encryptedOutput">Click "Encrypt" to see result</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Decrypt Data</h3>
+                    <div class="input-group">
+                        <label>Secret Key</label>
+                        <input type="text" id="decryptKey" value="my-secret-key-123" maxlength="32">
+                    </div>
+                    <div class="input-group">
+                        <label>Encrypted Text (Base64)</label>
+                        <textarea id="encryptedText" placeholder="Paste encrypted text here..."></textarea>
+                    </div>
+                    <button class="btn" onclick="decryptData()">Decrypt</button>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label>Decrypted Result</label>
+                        <div class="output-box" id="decryptedOutput">Click "Decrypt" to see result</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="concept-cards">
+                <div class="concept-card">
+                    <h4>What is Symmetric Encryption?</h4>
+                    <p>Uses the same key for both encryption and decryption. Fast and efficient for large amounts of data. Examples: AES, Fernet.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Key Management</h4>
+                    <p>The key must be kept secret and shared securely between parties. Store in environment variables or secret vaults, never in code.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>When to Use</h4>
+                    <p>Encrypting data at rest (databases, files), session tokens, API keys stored in databases.</p>
+                </div>
+            </div>
+
+            <div class="code-block">
+<span class="comment"># Python: Encrypt with Fernet (symmetric encryption)</span>
+<span class="keyword">from</span> cryptography.fernet <span class="keyword">import</span> Fernet
+
+<span class="comment"># Generate a key (do this once, store securely)</span>
+key = Fernet.generate_key()
+cipher = Fernet(key)
+
+<span class="comment"># Encrypt</span>
+encrypted = cipher.encrypt(<span class="string">b"secret data"</span>)
+
+<span class="comment"># Decrypt</span>
+decrypted = cipher.decrypt(encrypted)
+            </div>
+        </div>
+
+        <!-- HTTPS Tab -->
+        <div class="tab-content" id="tab-https">
+            <div class="visual-demo">
+                <h3>How HTTPS Protects Data in Transit</h3>
+
+                <div class="https-visual">
+                    <div class="endpoint">
+                        <div class="endpoint-icon">1</div>
+                        <div class="endpoint-label">Your Browser</div>
+                    </div>
+
+                    <div class="data-flow">
+                        <div class="data-packet">{"password": "secret123"}</div>
+                        <div class="arrow">HTTP (Insecure)</div>
+                        <div style="color: #ef4444; font-size: 0.8rem;">Anyone can read this!</div>
+                    </div>
+
+                    <div class="arrow">vs</div>
+
+                    <div class="data-flow">
+                        <div class="data-packet encrypted">aGVsbG8gd29ybGQhIQ==</div>
+                        <div class="arrow" style="color: #22c55e;">HTTPS (Encrypted)</div>
+                        <div style="color: #22c55e; font-size: 0.8rem;">Only endpoints can read</div>
+                    </div>
+
+                    <div class="endpoint">
+                        <div class="endpoint-icon">2</div>
+                        <div class="endpoint-label">ML API Server</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>HTTP</th>
+                        <th>HTTPS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Data Encryption</td>
+                        <td><span class="badge-insecure">None</span></td>
+                        <td><span class="badge-secure">TLS 1.2+</span></td>
+                    </tr>
+                    <tr>
+                        <td>Man-in-the-Middle</td>
+                        <td><span class="badge-insecure">Vulnerable</span></td>
+                        <td><span class="badge-secure">Protected</span></td>
+                    </tr>
+                    <tr>
+                        <td>API Keys in Headers</td>
+                        <td><span class="badge-insecure">Visible to attackers</span></td>
+                        <td><span class="badge-secure">Encrypted</span></td>
+                    </tr>
+                    <tr>
+                        <td>Production Use</td>
+                        <td><span class="badge-insecure">Never</span></td>
+                        <td><span class="badge-secure">Required</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="concept-cards">
+                <div class="concept-card">
+                    <h4>TLS Handshake</h4>
+                    <p>Client and server exchange certificates and agree on encryption keys. This happens automatically when you use HTTPS.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Certificate Authority</h4>
+                    <p>Trusted third parties (Let's Encrypt, DigiCert) that verify server identity and issue SSL/TLS certificates.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>In Production</h4>
+                    <p>Use platforms like Heroku, Vercel, or AWS that provide HTTPS automatically. Never disable SSL verification in code.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hashing Tab -->
+        <div class="tab-content" id="tab-hashing">
+            <div class="demo-section">
+                <div class="panel">
+                    <h3>Hash a Password</h3>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="text" id="passwordInput" placeholder="Enter a password..." value="mySecretPassword123">
+                    </div>
+                    <button class="btn" onclick="hashPassword()">Hash Password</button>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label>Hashed Result (bcrypt-style)</label>
+                        <div class="output-box" id="hashedOutput">Click "Hash Password" to see result</div>
+                    </div>
+
+                    <p style="color: #888; font-size: 0.85rem; margin-top: 15px;">
+                        Note: Real hashing uses bcrypt, argon2, or similar. This demo simulates the concept.
+                    </p>
+                </div>
+
+                <div class="panel">
+                    <h3>Why Hashing?</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Reversible?</th>
+                                <th>Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Plain Text</td>
+                                <td><span class="badge-insecure">N/A - Exposed!</span></td>
+                                <td>Never for passwords</td>
+                            </tr>
+                            <tr>
+                                <td>Encryption</td>
+                                <td>Yes (with key)</td>
+                                <td>Data you need to read later</td>
+                            </tr>
+                            <tr>
+                                <td>Hashing</td>
+                                <td><span class="badge-secure">No</span></td>
+                                <td>Passwords, integrity checks</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="code-block">
+<span class="comment"># Python: Hash passwords with bcrypt</span>
+<span class="keyword">import</span> bcrypt
+
+<span class="comment"># Hash a password (during registration)</span>
+password = <span class="string">b"user_password"</span>
+salt = bcrypt.gensalt()
+hashed = bcrypt.hashpw(password, salt)
+
+<span class="comment"># Verify a password (during login)</span>
+<span class="keyword">if</span> bcrypt.checkpw(password, hashed):
+    <span class="function">print</span>(<span class="string">"Password matches!"</span>)
+            </div>
+        </div>
+
+        <!-- Field-Level Encryption Tab -->
+        <div class="tab-content" id="tab-field">
+            <div class="demo-section">
+                <div class="panel">
+                    <h3>Database Without Field Encryption</h3>
+                    <div class="code-block" style="background: rgba(239, 68, 68, 0.1); border-color: #ef4444;">
+users table:
++----+------------------+---------------------+
+| id | email            | api_token           |
++----+------------------+---------------------+
+| 1  | alice@example.com| sk-abc123secret    |
+| 2  | bob@example.com  | sk-xyz789token     |
++----+------------------+---------------------+
+<span style="color: #fca5a5;">If database is breached, all tokens exposed!</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Database With Field Encryption</h3>
+                    <div class="code-block" style="background: rgba(34, 197, 94, 0.1); border-color: #22c55e;">
+users table:
++----+------------------+--------------------------------+
+| id | email            | api_token (encrypted)          |
++----+------------------+--------------------------------+
+| 1  | alice@example.com| gAAAAABh8X2K...encrypted...   |
+| 2  | bob@example.com  | gAAAAABh8X3L...encrypted...   |
++----+------------------+--------------------------------+
+<span style="color: #86efac;">Tokens are protected even if database is breached!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+<span class="comment"># Python: Field-level encryption for sensitive database fields</span>
+<span class="keyword">from</span> cryptography.fernet <span class="keyword">import</span> Fernet
+<span class="keyword">import</span> os
+
+<span class="comment"># Load encryption key from environment</span>
+key = os.environ.get(<span class="string">'ENCRYPTION_KEY'</span>)
+cipher = Fernet(key)
+
+<span class="keyword">class</span> <span class="function">User</span>:
+    <span class="keyword">def</span> <span class="function">save_api_token</span>(self, token):
+        <span class="comment"># Encrypt before storing</span>
+        self.api_token = cipher.encrypt(token.encode())
+        db.save(self)
+
+    <span class="keyword">def</span> <span class="function">get_api_token</span>(self):
+        <span class="comment"># Decrypt when reading</span>
+        <span class="keyword">return</span> cipher.decrypt(self.api_token).decode()
+            </div>
+
+            <div class="concept-cards">
+                <div class="concept-card">
+                    <h4>What to Encrypt</h4>
+                    <p>API tokens, credit card numbers, SSN, health data, any PII that would cause harm if exposed.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Key Rotation</h4>
+                    <p>Periodically change encryption keys. Re-encrypt existing data with new keys.</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Performance</h4>
+                    <p>Encryption adds overhead. Only encrypt fields that truly need protection, not entire database.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Simple XOR-based demo encryption (NOT for real use!)
+        function simpleEncrypt(text, key) {
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                result += String.fromCharCode(charCode);
+            }
+            return btoa(result);
+        }
+
+        function simpleDecrypt(encoded, key) {
+            try {
+                const decoded = atob(encoded);
+                let result = '';
+                for (let i = 0; i < decoded.length; i++) {
+                    const charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                    result += String.fromCharCode(charCode);
+                }
+                return result;
+            } catch (e) {
+                return 'Error: Invalid encrypted text';
+            }
+        }
+
+        function encryptData() {
+            const key = document.getElementById('encryptKey').value;
+            const plainText = document.getElementById('plainText').value;
+
+            if (!key || !plainText) {
+                alert('Please enter both key and text');
+                return;
+            }
+
+            const encrypted = simpleEncrypt(plainText, key);
+            document.getElementById('encryptedOutput').textContent = encrypted;
+            document.getElementById('encryptedText').value = encrypted;
+        }
+
+        function decryptData() {
+            const key = document.getElementById('decryptKey').value;
+            const encryptedText = document.getElementById('encryptedText').value;
+
+            if (!key || !encryptedText) {
+                alert('Please enter both key and encrypted text');
+                return;
+            }
+
+            const decrypted = simpleDecrypt(encryptedText, key);
+            document.getElementById('decryptedOutput').textContent = decrypted;
+        }
+
+        function hashPassword() {
+            const password = document.getElementById('passwordInput').value;
+
+            if (!password) {
+                alert('Please enter a password');
+                return;
+            }
+
+            // Simulate bcrypt-style hash (not real bcrypt!)
+            const salt = '$2b$12$' + btoa(Math.random().toString()).substring(0, 22);
+            const hash = btoa(password + salt).substring(0, 31);
+            const result = salt + hash;
+
+            document.getElementById('hashedOutput').textContent = result;
+        }
+    </script>
+</body>
+</html>

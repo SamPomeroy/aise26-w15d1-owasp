@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Model Builder - W15D1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f59e0b;
+        }
+
+        .back-link {
+            color: #a0aec0;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .intro-section {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid #f59e0b;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .intro-section h2 {
+            color: #fbbf24;
+            margin-bottom: 15px;
+        }
+
+        .intro-section p {
+            color: #a0aec0;
+            line-height: 1.7;
+        }
+
+        .stride-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stride-item {
+            text-align: center;
+            padding: 15px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .stride-letter {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .stride-name {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .template-section {
+            margin-bottom: 30px;
+        }
+
+        .template-section h3 {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .template-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-3px);
+        }
+
+        .template-card.selected {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .template-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .template-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .template-desc {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .builder-section {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+
+        .diagram-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .diagram-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .diagram-title {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .flow-node {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 15px 20px;
+            min-width: 180px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .flow-node:hover {
+            border-color: #f59e0b;
+        }
+
+        .flow-node.selected {
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .flow-node.has-threats {
+            border-color: #ef4444;
+        }
+
+        .flow-node.has-threats::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .node-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .node-label {
+            font-size: 0.9rem;
+        }
+
+        .flow-arrow {
+            color: #475569;
+            font-size: 1.5rem;
+        }
+
+        .threat-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .add-threat-btn {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border: none;
+            color: #1a1a2e;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .add-threat-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .threat-form {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .threat-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #a0aec0;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-save {
+            background: #22c55e;
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #a0aec0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .threat-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .threat-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .threat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .threat-category {
+            background: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .threat-delete {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .threat-delete:hover {
+            color: #ef4444;
+        }
+
+        .threat-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .threat-desc {
+            color: #a0aec0;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .threat-mitigation {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid #22c55e;
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .threat-mitigation-label {
+            color: #86efac;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .threat-mitigation-text {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        .export-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .export-btn {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            border: none;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .export-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .empty-state p {
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 1000px) {
+            .builder-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stride-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">< Back to Hub</a>
+        <h1>Threat Model Builder</h1>
+        <div></div>
+    </div>
+
+    <div class="container">
+        <!-- Introduction -->
+        <div class="intro-section">
+            <h2>Build a Threat Model for Your AI Feature</h2>
+            <p>Threat modeling helps you systematically identify security risks before attackers do. Select a template below and identify potential threats at each step using the STRIDE framework.</p>
+
+            <div class="stride-grid">
+                <div class="stride-item">
+                    <div class="stride-letter">S</div>
+                    <div class="stride-name">Spoofing</div>
+                </div>
+                <div class="stride-item">
+                    <div class="stride-letter">T</div>
+                    <div class="stride-name">Tampering</div>
+                </div>
+                <div class="stride-item">
+                    <div class="stride-letter">R</div>
+                    <div class="stride-name">Repudiation</div>
+                </div>
+                <div class="stride-item">
+                    <div class="stride-letter">I</div>
+                    <div class="stride-name">Info Disclosure</div>
+                </div>
+                <div class="stride-item">
+                    <div class="stride-letter">D</div>
+                    <div class="stride-name">Denial of Service</div>
+                </div>
+                <div class="stride-item">
+                    <div class="stride-letter">E</div>
+                    <div class="stride-name">Elevation of Priv.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Template Selection -->
+        <div class="template-section">
+            <h3>1. Select a Template</h3>
+            <div class="template-grid">
+                <div class="template-card selected" onclick="selectTemplate('prediction')" id="template-prediction">
+                    <div class="template-icon">1</div>
+                    <div class="template-title">ML Prediction API</div>
+                    <div class="template-desc">User sends features, receives predictions from a model</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('summarization')" id="template-summarization">
+                    <div class="template-icon">2</div>
+                    <div class="template-title">Document Summarization</div>
+                    <div class="template-desc">User uploads document, receives AI-generated summary</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('recommendation')" id="template-recommendation">
+                    <div class="template-icon">3</div>
+                    <div class="template-title">Recommendation System</div>
+                    <div class="template-desc">User views items, system tracks and recommends</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('training')" id="template-training">
+                    <div class="template-icon">4</div>
+                    <div class="template-title">Model Training Pipeline</div>
+                    <div class="template-desc">Data ingestion, training, and model deployment</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Builder -->
+        <div class="builder-section">
+            <div class="diagram-area">
+                <div class="diagram-header">
+                    <div class="diagram-title">2. Click a Component to Add Threats</div>
+                </div>
+                <div class="flow-container" id="flowContainer">
+                    <!-- Flow will be rendered here -->
+                </div>
+
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalThreats">0</div>
+                        <div class="stat-label">Threats Identified</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="mitigatedCount">0</div>
+                        <div class="stat-label">With Mitigations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="strideCount">0/6</div>
+                        <div class="stat-label">STRIDE Coverage</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="threat-panel">
+                <div class="panel-header">
+                    <div class="panel-title">3. Threats for: <span id="selectedNode">Select a component</span></div>
+                    <button class="add-threat-btn" onclick="showThreatForm()" id="addThreatBtn" disabled>+ Add Threat</button>
+                </div>
+
+                <!-- Add Threat Form -->
+                <div class="threat-form" id="threatForm">
+                    <div class="form-group">
+                        <label>STRIDE Category</label>
+                        <select id="threatCategory">
+                            <option value="Spoofing">Spoofing - Identity impersonation</option>
+                            <option value="Tampering">Tampering - Data modification</option>
+                            <option value="Repudiation">Repudiation - Denying actions</option>
+                            <option value="Information Disclosure">Information Disclosure - Data exposure</option>
+                            <option value="Denial of Service">Denial of Service - Availability attack</option>
+                            <option value="Elevation of Privilege">Elevation of Privilege - Unauthorized access</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Threat Description</label>
+                        <input type="text" id="threatTitle" placeholder="e.g., Attacker impersonates another user">
+                    </div>
+                    <div class="form-group">
+                        <label>Attack Scenario</label>
+                        <textarea id="threatDesc" placeholder="How could this attack happen?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Mitigation</label>
+                        <textarea id="threatMitigation" placeholder="How to prevent or detect this attack?"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-cancel" onclick="hideThreatForm()">Cancel</button>
+                        <button class="btn-save" onclick="saveThreat()">Add Threat</button>
+                    </div>
+                </div>
+
+                <!-- Threat List -->
+                <div class="threat-list" id="threatList">
+                    <div class="empty-state">
+                        <p>Select a component in the diagram and add threats</p>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <button class="export-btn" onclick="exportModel()">Export Threat Model</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            template: 'prediction',
+            selectedNode: null,
+            threats: {}
+        };
+
+        // Templates
+        const templates = {
+            prediction: {
+                name: 'ML Prediction API',
+                nodes: [
+                    { id: 'user', icon: '1', label: 'User / Client', type: 'external' },
+                    { id: 'api', icon: '2', label: 'API Gateway', type: 'process' },
+                    { id: 'auth', icon: '3', label: 'Auth Service', type: 'process' },
+                    { id: 'model', icon: '4', label: 'ML Model', type: 'process' },
+                    { id: 'db', icon: '5', label: 'Database', type: 'datastore' }
+                ]
+            },
+            summarization: {
+                name: 'Document Summarization',
+                nodes: [
+                    { id: 'user', icon: '1', label: 'User Upload', type: 'external' },
+                    { id: 'api', icon: '2', label: 'Upload API', type: 'process' },
+                    { id: 'storage', icon: '3', label: 'File Storage', type: 'datastore' },
+                    { id: 'processor', icon: '4', label: 'Document Processor', type: 'process' },
+                    { id: 'llm', icon: '5', label: 'LLM Service', type: 'process' }
+                ]
+            },
+            recommendation: {
+                name: 'Recommendation System',
+                nodes: [
+                    { id: 'user', icon: '1', label: 'User Session', type: 'external' },
+                    { id: 'tracker', icon: '2', label: 'Event Tracker', type: 'process' },
+                    { id: 'history', icon: '3', label: 'User History DB', type: 'datastore' },
+                    { id: 'recommender', icon: '4', label: 'Recommender', type: 'process' },
+                    { id: 'cache', icon: '5', label: 'Cache Layer', type: 'datastore' }
+                ]
+            },
+            training: {
+                name: 'Model Training Pipeline',
+                nodes: [
+                    { id: 'data', icon: '1', label: 'Data Sources', type: 'external' },
+                    { id: 'ingestion', icon: '2', label: 'Data Ingestion', type: 'process' },
+                    { id: 'storage', icon: '3', label: 'Training Data', type: 'datastore' },
+                    { id: 'trainer', icon: '4', label: 'Training Job', type: 'process' },
+                    { id: 'registry', icon: '5', label: 'Model Registry', type: 'datastore' }
+                ]
+            }
+        };
+
+        // Suggested threats for each template/node
+        const threatSuggestions = {
+            prediction: {
+                user: [
+                    { cat: 'Spoofing', title: 'Attacker impersonates legitimate user', desc: 'Using stolen API key or session token' },
+                    { cat: 'Denial of Service', title: 'Request flooding', desc: 'Sending many requests to exhaust resources' }
+                ],
+                api: [
+                    { cat: 'Tampering', title: 'Request manipulation', desc: 'Modifying feature values to cause misclassification' },
+                    { cat: 'Information Disclosure', title: 'Verbose error messages', desc: 'Stack traces revealing internal details' }
+                ],
+                model: [
+                    { cat: 'Tampering', title: 'Adversarial inputs', desc: 'Crafted inputs to fool the model' },
+                    { cat: 'Information Disclosure', title: 'Model extraction', desc: 'Query patterns to reverse-engineer model' }
+                ],
+                db: [
+                    { cat: 'Information Disclosure', title: 'Training data exposure', desc: 'Unauthorized access to sensitive training data' },
+                    { cat: 'Tampering', title: 'Data poisoning', desc: 'Modifying training data to bias model' }
+                ]
+            }
+        };
+
+        function selectTemplate(templateId) {
+            state.template = templateId;
+            state.selectedNode = null;
+            state.threats = {};
+
+            // Update UI
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.getElementById(`template-${templateId}`).classList.add('selected');
+
+            renderFlow();
+            updateThreatPanel();
+            updateStats();
+        }
+
+        function renderFlow() {
+            const template = templates[state.template];
+            const container = document.getElementById('flowContainer');
+
+            container.innerHTML = template.nodes.map((node, index) => `
+                <div class="flow-step">
+                    <div class="flow-node ${state.selectedNode === node.id ? 'selected' : ''} ${(state.threats[node.id]?.length > 0) ? 'has-threats' : ''}"
+                         data-count="${state.threats[node.id]?.length || 0}"
+                         onclick="selectNode('${node.id}')">
+                        <div class="node-icon">${node.icon}</div>
+                        <div class="node-label">${node.label}</div>
+                    </div>
+                    ${index < template.nodes.length - 1 ? '<div class="flow-arrow">--></div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectNode(nodeId) {
+            state.selectedNode = nodeId;
+
+            if (!state.threats[nodeId]) {
+                state.threats[nodeId] = [];
+            }
+
+            renderFlow();
+            updateThreatPanel();
+            document.getElementById('addThreatBtn').disabled = false;
+        }
+
+        function updateThreatPanel() {
+            const template = templates[state.template];
+            const node = template.nodes.find(n => n.id === state.selectedNode);
+
+            document.getElementById('selectedNode').textContent = node ? node.label : 'Select a component';
+
+            const threatList = document.getElementById('threatList');
+
+            if (!state.selectedNode || state.threats[state.selectedNode]?.length === 0) {
+                threatList.innerHTML = `
+                    <div class="empty-state">
+                        <p>${state.selectedNode ? 'No threats added yet. Click "+ Add Threat" to start.' : 'Select a component in the diagram'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const threats = state.threats[state.selectedNode];
+            threatList.innerHTML = threats.map((threat, index) => `
+                <div class="threat-card">
+                    <div class="threat-header">
+                        <span class="threat-category">${threat.category}</span>
+                        <button class="threat-delete" onclick="deleteThreat(${index})">X</button>
+                    </div>
+                    <div class="threat-title">${threat.title}</div>
+                    <div class="threat-desc">${threat.description}</div>
+                    ${threat.mitigation ? `
+                        <div class="threat-mitigation">
+                            <div class="threat-mitigation-label">Mitigation</div>
+                            <div class="threat-mitigation-text">${threat.mitigation}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function showThreatForm() {
+            document.getElementById('threatForm').classList.add('active');
+        }
+
+        function hideThreatForm() {
+            document.getElementById('threatForm').classList.remove('active');
+            document.getElementById('threatTitle').value = '';
+            document.getElementById('threatDesc').value = '';
+            document.getElementById('threatMitigation').value = '';
+        }
+
+        function saveThreat() {
+            if (!state.selectedNode) return;
+
+            const threat = {
+                category: document.getElementById('threatCategory').value,
+                title: document.getElementById('threatTitle').value,
+                description: document.getElementById('threatDesc').value,
+                mitigation: document.getElementById('threatMitigation').value
+            };
+
+            if (!threat.title) {
+                alert('Please enter a threat description');
+                return;
+            }
+
+            state.threats[state.selectedNode].push(threat);
+
+            hideThreatForm();
+            renderFlow();
+            updateThreatPanel();
+            updateStats();
+        }
+
+        function deleteThreat(index) {
+            state.threats[state.selectedNode].splice(index, 1);
+            renderFlow();
+            updateThreatPanel();
+            updateStats();
+        }
+
+        function updateStats() {
+            let totalThreats = 0;
+            let mitigatedCount = 0;
+            let strideCategories = new Set();
+
+            Object.values(state.threats).forEach(nodeThreats => {
+                nodeThreats.forEach(threat => {
+                    totalThreats++;
+                    if (threat.mitigation) mitigatedCount++;
+                    strideCategories.add(threat.category);
+                });
+            });
+
+            document.getElementById('totalThreats').textContent = totalThreats;
+            document.getElementById('mitigatedCount').textContent = mitigatedCount;
+            document.getElementById('strideCount').textContent = `${strideCategories.size}/6`;
+        }
+
+        function exportModel() {
+            const template = templates[state.template];
+            let markdown = `# Threat Model: ${template.name}\n\n`;
+            markdown += `Generated: ${new Date().toLocaleString()}\n\n`;
+            markdown += `## Data Flow\n\n`;
+
+            template.nodes.forEach((node, i) => {
+                markdown += `${i + 1}. ${node.label}\n`;
+            });
+
+            markdown += `\n## Identified Threats\n\n`;
+
+            let threatNum = 1;
+            template.nodes.forEach(node => {
+                const threats = state.threats[node.id] || [];
+                if (threats.length > 0) {
+                    markdown += `### ${node.label}\n\n`;
+                    threats.forEach(threat => {
+                        markdown += `**T${threatNum}: ${threat.title}**\n`;
+                        markdown += `- Category: ${threat.category}\n`;
+                        markdown += `- Description: ${threat.description}\n`;
+                        if (threat.mitigation) {
+                            markdown += `- Mitigation: ${threat.mitigation}\n`;
+                        }
+                        markdown += `\n`;
+                        threatNum++;
+                    });
+                }
+            });
+
+            // Create download
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `threat-model-${state.template}.md`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        renderFlow();
+        updateStats();
+    </script>
+</body>
+</html>

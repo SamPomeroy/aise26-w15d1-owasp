@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Checklist Generator - W15D1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        .back-link {
+            color: #a0aec0;
+            text-decoration: none;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .intro h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .intro p {
+            color: #a0aec0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .generator-section {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+        }
+
+        .config-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .config-section {
+            margin-bottom: 25px;
+        }
+
+        .config-section h3 {
+            color: #60a5fa;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .option-btn:hover {
+            border-color: #3b82f6;
+            color: #fff;
+        }
+
+        .option-btn.selected {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #fff;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            accent-color: #3b82f6;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .generate-btn {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            border: none;
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .checklist-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .checklist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .checklist-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .export-btn {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid #22c55e;
+            color: #86efac;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .export-btn:hover {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .checklist-category {
+            margin-bottom: 25px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .category-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .category-count {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .checklist-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .checklist-item.checked {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .item-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #475569;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .item-checkbox:hover {
+            border-color: #3b82f6;
+        }
+
+        .checklist-item.checked .item-checkbox {
+            background: #22c55e;
+            border-color: #22c55e;
+            color: #fff;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .item-description {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        .item-priority {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .priority-critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .priority-high {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fdba74;
+        }
+
+        .priority-medium {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+        }
+
+        .priority-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .generator-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">< Back to Hub</a>
+        <h1>Security Checklist Generator</h1>
+        <div></div>
+    </div>
+
+    <div class="container">
+        <div class="intro">
+            <h2>Build Your Capstone Security Checklist</h2>
+            <p>Select your project's technology stack and features to generate a customized security checklist tailored to your needs.</p>
+        </div>
+
+        <div class="generator-section">
+            <div class="config-panel">
+                <div class="config-section">
+                    <h3>1. Project Type</h3>
+                    <div class="option-group">
+                        <button class="option-btn selected" onclick="selectOption('type', 'ml-api', this)">ML API</button>
+                        <button class="option-btn" onclick="selectOption('type', 'web-app', this)">Web App</button>
+                        <button class="option-btn" onclick="selectOption('type', 'data-pipeline', this)">Data Pipeline</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>2. Backend Framework</h3>
+                    <div class="option-group">
+                        <button class="option-btn selected" onclick="selectOption('backend', 'fastapi', this)">FastAPI</button>
+                        <button class="option-btn" onclick="selectOption('backend', 'flask', this)">Flask</button>
+                        <button class="option-btn" onclick="selectOption('backend', 'django', this)">Django</button>
+                        <button class="option-btn" onclick="selectOption('backend', 'express', this)">Express</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>3. Database</h3>
+                    <div class="option-group">
+                        <button class="option-btn selected" onclick="selectOption('database', 'postgresql', this)">PostgreSQL</button>
+                        <button class="option-btn" onclick="selectOption('database', 'mongodb', this)">MongoDB</button>
+                        <button class="option-btn" onclick="selectOption('database', 'sqlite', this)">SQLite</button>
+                        <button class="option-btn" onclick="selectOption('database', 'none', this)">None</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>4. Features (select all that apply)</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="feat-auth" checked onchange="updateFeatures()">
+                            <label for="feat-auth">User Authentication</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="feat-api" checked onchange="updateFeatures()">
+                            <label for="feat-api">External API Integration</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="feat-upload" onchange="updateFeatures()">
+                            <label for="feat-upload">File Uploads</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="feat-ml" checked onchange="updateFeatures()">
+                            <label for="feat-ml">ML Model Serving</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="feat-pii" onchange="updateFeatures()">
+                            <label for="feat-pii">PII / Sensitive Data</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="generate-btn" onclick="generateChecklist()">Generate Checklist</button>
+            </div>
+
+            <div class="checklist-panel">
+                <div class="checklist-header">
+                    <h3>Your Security Checklist</h3>
+                    <button class="export-btn" onclick="exportChecklist()">Export as Markdown</button>
+                </div>
+
+                <div id="checklistContent">
+                    <div class="empty-state">
+                        <p>Configure your project and click "Generate Checklist"</p>
+                    </div>
+                </div>
+
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-text" id="progressText" style="display: none;">0 of 0 completed</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            type: 'ml-api',
+            backend: 'fastapi',
+            database: 'postgresql',
+            features: ['auth', 'api', 'ml'],
+            checklist: [],
+            checked: []
+        };
+
+        // Checklist items database
+        const checklistDatabase = {
+            // Authentication & Authorization
+            auth: [
+                { id: 'auth-1', title: 'Implement proper authentication', desc: 'Use JWT tokens or session-based auth with secure settings', priority: 'critical', category: 'auth' },
+                { id: 'auth-2', title: 'Add authorization checks on all protected endpoints', desc: 'Verify user has permission to access resources', priority: 'critical', category: 'auth' },
+                { id: 'auth-3', title: 'Implement rate limiting on auth endpoints', desc: 'Prevent brute force attacks on login/register', priority: 'high', category: 'auth' },
+                { id: 'auth-4', title: 'Use secure password hashing (bcrypt)', desc: 'Never store passwords in plain text', priority: 'critical', category: 'auth' },
+                { id: 'auth-5', title: 'Implement session timeout', desc: 'Expire inactive sessions after a reasonable time', priority: 'medium', category: 'auth' }
+            ],
+            // Secrets Management
+            secrets: [
+                { id: 'sec-1', title: 'Move all secrets to environment variables', desc: 'No hard-coded API keys, passwords, or tokens in code', priority: 'critical', category: 'secrets' },
+                { id: 'sec-2', title: 'Add .env to .gitignore', desc: 'Ensure secrets file is never committed to version control', priority: 'critical', category: 'secrets' },
+                { id: 'sec-3', title: 'Create .env.example with dummy values', desc: 'Document required environment variables for other developers', priority: 'medium', category: 'secrets' },
+                { id: 'sec-4', title: 'Use strong, unique secrets', desc: 'Generate random strings for JWT secrets, encryption keys', priority: 'high', category: 'secrets' }
+            ],
+            // API Security
+            api: [
+                { id: 'api-1', title: 'Require API keys or auth for all non-public endpoints', desc: 'No unauthenticated access to sensitive operations', priority: 'critical', category: 'api' },
+                { id: 'api-2', title: 'Implement input validation', desc: 'Validate all input data types, lengths, and formats', priority: 'high', category: 'api' },
+                { id: 'api-3', title: 'Add rate limiting', desc: 'Prevent DoS attacks and API abuse', priority: 'high', category: 'api' },
+                { id: 'api-4', title: 'Use HTTPS in production', desc: 'Encrypt all data in transit', priority: 'critical', category: 'api' },
+                { id: 'api-5', title: 'Implement proper CORS configuration', desc: 'Restrict allowed origins in production', priority: 'medium', category: 'api' }
+            ],
+            // ML-specific
+            ml: [
+                { id: 'ml-1', title: 'Avoid pickle for model serialization', desc: 'Use safetensors, ONNX, or torch.load with weights_only=True', priority: 'high', category: 'ml' },
+                { id: 'ml-2', title: 'Validate model input shapes and types', desc: 'Prevent crashes from malformed prediction requests', priority: 'high', category: 'ml' },
+                { id: 'ml-3', title: 'Add input size limits', desc: 'Prevent DoS via large payloads exhausting GPU memory', priority: 'high', category: 'ml' },
+                { id: 'ml-4', title: 'Verify model file integrity', desc: 'Check hashes before loading model files', priority: 'medium', category: 'ml' },
+                { id: 'ml-5', title: 'Log prediction requests for audit', desc: 'Track who requested what predictions', priority: 'medium', category: 'ml' }
+            ],
+            // Database
+            database: [
+                { id: 'db-1', title: 'Use parameterized queries', desc: 'Prevent SQL/NoSQL injection attacks', priority: 'critical', category: 'database' },
+                { id: 'db-2', title: 'Use least-privilege database accounts', desc: 'Don\'t use admin credentials in application', priority: 'high', category: 'database' },
+                { id: 'db-3', title: 'Encrypt sensitive data at rest', desc: 'Encrypt PII and other sensitive fields', priority: 'high', category: 'database' },
+                { id: 'db-4', title: 'Enable database connection encryption', desc: 'Use SSL for database connections', priority: 'high', category: 'database' }
+            ],
+            // Error Handling
+            errors: [
+                { id: 'err-1', title: 'Use generic error messages in responses', desc: 'Don\'t expose stack traces or internal details to users', priority: 'high', category: 'errors' },
+                { id: 'err-2', title: 'Log detailed errors server-side', desc: 'Capture full error details in logs for debugging', priority: 'medium', category: 'errors' },
+                { id: 'err-3', title: 'Disable debug mode in production', desc: 'Turn off Flask DEBUG, FastAPI docs in production', priority: 'critical', category: 'errors' }
+            ],
+            // File Uploads
+            uploads: [
+                { id: 'up-1', title: 'Validate file types', desc: 'Check MIME type and file extension', priority: 'critical', category: 'uploads' },
+                { id: 'up-2', title: 'Limit file sizes', desc: 'Prevent DoS via large file uploads', priority: 'high', category: 'uploads' },
+                { id: 'up-3', title: 'Store files outside web root', desc: 'Prevent direct access to uploaded files', priority: 'high', category: 'uploads' },
+                { id: 'up-4', title: 'Scan uploads for malware', desc: 'Use antivirus scanning for sensitive applications', priority: 'medium', category: 'uploads' }
+            ],
+            // PII handling
+            pii: [
+                { id: 'pii-1', title: 'Encrypt PII fields in database', desc: 'Use field-level encryption for sensitive data', priority: 'critical', category: 'pii' },
+                { id: 'pii-2', title: 'Implement data retention policies', desc: 'Delete data when no longer needed', priority: 'high', category: 'pii' },
+                { id: 'pii-3', title: 'Log access to PII', desc: 'Audit trail for who accessed sensitive data', priority: 'high', category: 'pii' },
+                { id: 'pii-4', title: 'Anonymize data for development', desc: 'Don\'t use real PII in development environments', priority: 'medium', category: 'pii' }
+            ],
+            // Logging & Monitoring
+            logging: [
+                { id: 'log-1', title: 'Log authentication events', desc: 'Track logins, logouts, and failed attempts', priority: 'high', category: 'logging' },
+                { id: 'log-2', title: 'Log access control failures', desc: 'Track unauthorized access attempts', priority: 'high', category: 'logging' },
+                { id: 'log-3', title: 'Don\'t log sensitive data', desc: 'Never log passwords, tokens, or PII', priority: 'critical', category: 'logging' }
+            ]
+        };
+
+        const categoryInfo = {
+            auth: { icon: '1', title: 'Authentication & Authorization' },
+            secrets: { icon: '2', title: 'Secrets Management' },
+            api: { icon: '3', title: 'API Security' },
+            ml: { icon: '4', title: 'ML Model Security' },
+            database: { icon: '5', title: 'Database Security' },
+            errors: { icon: '6', title: 'Error Handling' },
+            uploads: { icon: '7', title: 'File Upload Security' },
+            pii: { icon: '8', title: 'PII Protection' },
+            logging: { icon: '9', title: 'Logging & Monitoring' }
+        };
+
+        function selectOption(category, value, element) {
+            state[category] = value;
+
+            // Update UI
+            const siblings = element.parentElement.querySelectorAll('.option-btn');
+            siblings.forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function updateFeatures() {
+            state.features = [];
+            if (document.getElementById('feat-auth').checked) state.features.push('auth');
+            if (document.getElementById('feat-api').checked) state.features.push('api');
+            if (document.getElementById('feat-upload').checked) state.features.push('upload');
+            if (document.getElementById('feat-ml').checked) state.features.push('ml');
+            if (document.getElementById('feat-pii').checked) state.features.push('pii');
+        }
+
+        function generateChecklist() {
+            state.checklist = [];
+            state.checked = [];
+
+            // Always include these
+            state.checklist.push(...checklistDatabase.secrets);
+            state.checklist.push(...checklistDatabase.errors);
+            state.checklist.push(...checklistDatabase.logging);
+
+            // Based on features
+            if (state.features.includes('auth')) {
+                state.checklist.push(...checklistDatabase.auth);
+            }
+            if (state.features.includes('api')) {
+                state.checklist.push(...checklistDatabase.api);
+            }
+            if (state.features.includes('ml')) {
+                state.checklist.push(...checklistDatabase.ml);
+            }
+            if (state.features.includes('upload')) {
+                state.checklist.push(...checklistDatabase.uploads);
+            }
+            if (state.features.includes('pii')) {
+                state.checklist.push(...checklistDatabase.pii);
+            }
+
+            // Database-specific
+            if (state.database !== 'none') {
+                state.checklist.push(...checklistDatabase.database);
+            }
+
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            const content = document.getElementById('checklistContent');
+
+            if (state.checklist.length === 0) {
+                content.innerHTML = '<div class="empty-state"><p>Configure your project and click "Generate Checklist"</p></div>';
+                document.getElementById('progressBar').style.display = 'none';
+                document.getElementById('progressText').style.display = 'none';
+                return;
+            }
+
+            // Group by category
+            const grouped = {};
+            state.checklist.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            let html = '';
+            Object.entries(grouped).forEach(([category, items]) => {
+                const info = categoryInfo[category];
+                html += `
+                    <div class="checklist-category">
+                        <div class="category-header">
+                            <div class="category-icon">${info.icon}</div>
+                            <div>
+                                <div class="category-title">${info.title}</div>
+                                <div class="category-count">${items.length} items</div>
+                            </div>
+                        </div>
+                        <div class="checklist-items">
+                            ${items.map(item => `
+                                <div class="checklist-item ${state.checked.includes(item.id) ? 'checked' : ''}" onclick="toggleItem('${item.id}')">
+                                    <div class="item-checkbox">${state.checked.includes(item.id) ? '>' : ''}</div>
+                                    <div class="item-content">
+                                        <div class="item-title">${item.title}</div>
+                                        <div class="item-description">${item.desc}</div>
+                                    </div>
+                                    <span class="item-priority priority-${item.priority}">${item.priority}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            content.innerHTML = html;
+
+            // Show progress
+            document.getElementById('progressBar').style.display = 'block';
+            document.getElementById('progressText').style.display = 'block';
+            updateProgress();
+        }
+
+        function toggleItem(itemId) {
+            const index = state.checked.indexOf(itemId);
+            if (index === -1) {
+                state.checked.push(itemId);
+            } else {
+                state.checked.splice(index, 1);
+            }
+            renderChecklist();
+        }
+
+        function updateProgress() {
+            const total = state.checklist.length;
+            const completed = state.checked.length;
+            const percent = total > 0 ? (completed / total) * 100 : 0;
+
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('progressText').textContent = `${completed} of ${total} completed (${Math.round(percent)}%)`;
+        }
+
+        function exportChecklist() {
+            if (state.checklist.length === 0) return;
+
+            let md = `# Security Checklist for ${state.type} Project\n\n`;
+            md += `Generated: ${new Date().toLocaleString()}\n\n`;
+            md += `**Stack:** ${state.backend} + ${state.database}\n\n`;
+            md += `---\n\n`;
+
+            // Group by category
+            const grouped = {};
+            state.checklist.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            Object.entries(grouped).forEach(([category, items]) => {
+                const info = categoryInfo[category];
+                md += `## ${info.title}\n\n`;
+
+                items.forEach(item => {
+                    const checked = state.checked.includes(item.id) ? 'x' : ' ';
+                    md += `- [${checked}] **${item.title}** (${item.priority})\n`;
+                    md += `  - ${item.desc}\n\n`;
+                });
+            });
+
+            // Download
+            const blob = new Blob([md], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'security-checklist.md';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

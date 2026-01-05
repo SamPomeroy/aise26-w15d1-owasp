@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWASP Top 10 Explorer - W15D1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .back-link {
+            position: absolute;
+            left: 20px;
+            top: 30px;
+            color: #a0aec0;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .risk-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .risk-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--risk-color);
+        }
+
+        .risk-card.active {
+            border-color: var(--risk-color);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .risk-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--risk-color);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .risk-number {
+            font-size: 0.75rem;
+            color: var(--risk-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .risk-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .risk-preview {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .severity-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .severity-critical { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .severity-high { background: rgba(249, 115, 22, 0.3); color: #fdba74; }
+        .severity-medium { background: rgba(234, 179, 8, 0.3); color: #fde047; }
+
+        .content-panel {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            margin-bottom: 30px;
+        }
+
+        .content-header h2 {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .content-header .risk-id {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .content-section h3 {
+            color: #f97316;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-section p {
+            color: #ccc;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .content-section ul {
+            color: #ccc;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .ml-context {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(168, 139, 250, 0.1));
+            border: 1px solid #8b5cf6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .ml-context h4 {
+            color: #a78bfa;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-example {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+            position: relative;
+        }
+
+        .code-example.bad {
+            border-left: 4px solid #ef4444;
+        }
+
+        .code-example.good {
+            border-left: 4px solid #22c55e;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .code-label.bad { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .code-label.good { background: rgba(34, 197, 94, 0.3); color: #86efac; }
+
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .comment { color: #8b949e; }
+        .function { color: #d2a8ff; }
+
+        .real-world-example {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .real-world-example h4 {
+            color: #fca5a5;
+            margin-bottom: 10px;
+        }
+
+        .protection-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .protection-item {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .protection-item h5 {
+            color: #86efac;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .protection-item p {
+            color: #888;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .quiz-section {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(96, 165, 250, 0.1));
+            border: 1px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .quiz-section h4 {
+            color: #93c5fd;
+            margin-bottom: 15px;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .quiz-option.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .progress-dot {
+            width: 30px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.completed {
+            background: #22c55e;
+        }
+
+        .progress-dot.active {
+            background: #3b82f6;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-link">< Back to Hub</a>
+        <h1>OWASP Top 10 Explorer</h1>
+        <p class="subtitle">Interactive guide to web application security risks for AI/ML systems</p>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="progress-bar" id="progressBar"></div>
+
+            <div class="risk-card" data-risk="A01" style="--risk-color: #ef4444;" onclick="showRisk('A01')">
+                <span class="severity-badge severity-critical">Critical</span>
+                <div class="risk-number">A01:2021</div>
+                <div class="risk-title">Broken Access Control</div>
+                <div class="risk-preview">Users acting outside permissions</div>
+            </div>
+
+            <div class="risk-card" data-risk="A02" style="--risk-color: #ef4444;" onclick="showRisk('A02')">
+                <span class="severity-badge severity-critical">Critical</span>
+                <div class="risk-number">A02:2021</div>
+                <div class="risk-title">Cryptographic Failures</div>
+                <div class="risk-preview">Sensitive data exposure</div>
+            </div>
+
+            <div class="risk-card" data-risk="A03" style="--risk-color: #f97316;" onclick="showRisk('A03')">
+                <span class="severity-badge severity-high">High</span>
+                <div class="risk-number">A03:2021</div>
+                <div class="risk-title">Injection</div>
+                <div class="risk-preview">SQL, NoSQL, command injection</div>
+            </div>
+
+            <div class="risk-card" data-risk="A04" style="--risk-color: #f97316;" onclick="showRisk('A04')">
+                <span class="severity-badge severity-high">High</span>
+                <div class="risk-number">A04:2021</div>
+                <div class="risk-title">Insecure Design</div>
+                <div class="risk-preview">Missing security controls</div>
+            </div>
+
+            <div class="risk-card" data-risk="A05" style="--risk-color: #eab308;" onclick="showRisk('A05')">
+                <span class="severity-badge severity-medium">Medium</span>
+                <div class="risk-number">A05:2021</div>
+                <div class="risk-title">Security Misconfiguration</div>
+                <div class="risk-preview">Default configs, verbose errors</div>
+            </div>
+
+            <div class="risk-card" data-risk="A06" style="--risk-color: #f97316;" onclick="showRisk('A06')">
+                <span class="severity-badge severity-high">High</span>
+                <div class="risk-number">A06:2021</div>
+                <div class="risk-title">Vulnerable Components</div>
+                <div class="risk-preview">Outdated libraries and frameworks</div>
+            </div>
+
+            <div class="risk-card" data-risk="A07" style="--risk-color: #f97316;" onclick="showRisk('A07')">
+                <span class="severity-badge severity-high">High</span>
+                <div class="risk-number">A07:2021</div>
+                <div class="risk-title">Auth Failures</div>
+                <div class="risk-preview">Broken authentication</div>
+            </div>
+
+            <div class="risk-card" data-risk="A08" style="--risk-color: #eab308;" onclick="showRisk('A08')">
+                <span class="severity-badge severity-medium">Medium</span>
+                <div class="risk-number">A08:2021</div>
+                <div class="risk-title">Software & Data Integrity</div>
+                <div class="risk-preview">Insecure CI/CD, deserialization</div>
+            </div>
+
+            <div class="risk-card" data-risk="A09" style="--risk-color: #eab308;" onclick="showRisk('A09')">
+                <span class="severity-badge severity-medium">Medium</span>
+                <div class="risk-number">A09:2021</div>
+                <div class="risk-title">Logging & Monitoring</div>
+                <div class="risk-preview">Insufficient logging</div>
+            </div>
+
+            <div class="risk-card" data-risk="A10" style="--risk-color: #eab308;" onclick="showRisk('A10')">
+                <span class="severity-badge severity-medium">Medium</span>
+                <div class="risk-number">A10:2021</div>
+                <div class="risk-title">SSRF</div>
+                <div class="risk-preview">Server-Side Request Forgery</div>
+            </div>
+        </div>
+
+        <div class="content-panel" id="contentPanel">
+            <div class="content-header">
+                <h2>Welcome to OWASP Top 10 Explorer</h2>
+                <p class="risk-id">Select a vulnerability from the left to learn more</p>
+            </div>
+
+            <div class="content-section">
+                <h3>What is OWASP?</h3>
+                <p>The Open Web Application Security Project (OWASP) is a nonprofit foundation that works to improve software security. The OWASP Top 10 is a standard awareness document representing the most critical security risks to web applications.</p>
+
+                <p>For AI/ML systems, these risks take on new dimensions:</p>
+                <ul>
+                    <li><strong>Model endpoints</strong> need protection from unauthorized access</li>
+                    <li><strong>Training data</strong> contains sensitive information that can be exposed</li>
+                    <li><strong>Feature inputs</strong> can be manipulated through injection attacks</li>
+                    <li><strong>API keys</strong> for ML services are often hard-coded</li>
+                </ul>
+            </div>
+
+            <div class="content-section">
+                <h3>How to Use This Explorer</h3>
+                <p>Click on each vulnerability in the sidebar to learn:</p>
+                <ul>
+                    <li>What the vulnerability is and how it works</li>
+                    <li>Specific examples for AI/ML systems</li>
+                    <li>Real-world breaches that resulted from this vulnerability</li>
+                    <li>How to protect your applications</li>
+                    <li>Code examples showing vulnerable vs. secure patterns</li>
+                </ul>
+            </div>
+
+            <div class="quiz-section">
+                <h4>Quick Check</h4>
+                <p>Which of the following is the #1 security risk in the OWASP Top 10?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Injection attacks</div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">Broken Access Control</div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Cryptographic Failures</div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">Security Misconfiguration</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const riskData = {
+            'A01': {
+                title: 'Broken Access Control',
+                id: 'A01:2021',
+                description: 'Access control enforces policy such that users cannot act outside of their intended permissions. Failures typically lead to unauthorized information disclosure, modification, or destruction of data.',
+                howItWorks: [
+                    'Bypassing access control checks by modifying the URL or API request',
+                    'Viewing or editing someone else\'s account by providing its unique identifier',
+                    'Privilege escalation - acting as a user without being logged in, or as admin when logged in as user',
+                    'Metadata manipulation like replaying or tampering with JWT tokens'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'In ML systems, broken access control can expose training data, allow unauthorized model access, or let attackers manipulate predictions for other users.',
+                    examples: [
+                        '/api/predict?user_id=OTHER_USER returns predictions for other users',
+                        '/admin/model/retrain endpoint accessible without authentication',
+                        'Training data download endpoint lacks proper authorization',
+                        'Model version control allows any user to deploy to production'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: No authorization check</span>
+<span class="keyword">@app.get</span>(<span class="string">"/api/user/{user_id}/predictions"</span>)
+<span class="keyword">def</span> <span class="function">get_predictions</span>(user_id: <span class="keyword">str</span>):
+    <span class="comment"># Any user can view any other user's predictions!</span>
+    <span class="keyword">return</span> db.get_predictions(user_id)`,
+                goodCode: `<span class="comment"># SECURE: Verify user owns the resource</span>
+<span class="keyword">@app.get</span>(<span class="string">"/api/user/{user_id}/predictions"</span>)
+<span class="keyword">def</span> <span class="function">get_predictions</span>(user_id: <span class="keyword">str</span>, current_user = Depends(get_current_user)):
+    <span class="keyword">if</span> current_user.id != user_id <span class="keyword">and not</span> current_user.is_admin:
+        <span class="keyword">raise</span> HTTPException(<span class="number">403</span>, <span class="string">"Access denied"</span>)
+    <span class="keyword">return</span> db.get_predictions(user_id)`,
+                realWorld: {
+                    title: 'Real-World Breach: Facebook (2018)',
+                    description: 'Attackers exploited a broken access control vulnerability in the "View As" feature to steal access tokens for 50 million accounts. The feature allowed viewing profiles as other users, but lacked proper token validation.'
+                },
+                protections: [
+                    { title: 'Deny by Default', desc: 'Deny all access except for public resources' },
+                    { title: 'Ownership Check', desc: 'Verify user owns the resource they\'re accessing' },
+                    { title: 'Rate Limiting', desc: 'Limit API calls to prevent enumeration' },
+                    { title: 'Audit Logging', desc: 'Log access control failures for monitoring' }
+                ],
+                quiz: {
+                    question: 'Which endpoint is vulnerable to broken access control?',
+                    options: [
+                        { text: '/api/public/models', correct: false },
+                        { text: '/api/users/123/data (no auth check)', correct: true },
+                        { text: '/api/login', correct: false }
+                    ]
+                }
+            },
+            'A02': {
+                title: 'Cryptographic Failures',
+                id: 'A02:2021',
+                description: 'Previously known as Sensitive Data Exposure. Failures related to cryptography which often lead to exposure of sensitive data. This includes using weak algorithms, improper key management, or not encrypting sensitive data.',
+                howItWorks: [
+                    'Transmitting data in clear text (HTTP, FTP, SMTP)',
+                    'Using old or weak cryptographic algorithms (MD5, SHA1, DES)',
+                    'Using default or weak cryptographic keys',
+                    'Not enforcing encryption or storing passwords in plain text'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML systems often handle sensitive data: PII in training sets, API keys for cloud ML services, model weights that are intellectual property.',
+                    examples: [
+                        'API keys for OpenAI/HuggingFace stored in plain text',
+                        'Training data with PII not encrypted at rest',
+                        'Model serving over HTTP instead of HTTPS',
+                        'Database credentials in config files'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: Hard-coded API key, no encryption</span>
+OPENAI_API_KEY = <span class="string">"sk-abc123xyz789"</span>
+
+<span class="keyword">def</span> <span class="function">store_prediction</span>(user_email, prediction):
+    <span class="comment"># Storing sensitive data without encryption</span>
+    db.insert({
+        <span class="string">"email"</span>: user_email,  <span class="comment"># PII in plain text!</span>
+        <span class="string">"prediction"</span>: prediction
+    })`,
+                goodCode: `<span class="comment"># SECURE: Environment variables + encryption</span>
+<span class="keyword">import</span> os
+<span class="keyword">from</span> cryptography.fernet <span class="keyword">import</span> Fernet
+
+OPENAI_API_KEY = os.environ.get(<span class="string">"OPENAI_API_KEY"</span>)
+cipher = Fernet(os.environ.get(<span class="string">"ENCRYPTION_KEY"</span>))
+
+<span class="keyword">def</span> <span class="function">store_prediction</span>(user_email, prediction):
+    encrypted_email = cipher.encrypt(user_email.encode())
+    db.insert({
+        <span class="string">"email"</span>: encrypted_email,
+        <span class="string">"prediction"</span>: prediction
+    })`,
+                realWorld: {
+                    title: 'Real-World Breach: Equifax (2017)',
+                    description: '147 million records exposed. Among other issues, sensitive data was stored without encryption and transmitted over unencrypted channels within the network.'
+                },
+                protections: [
+                    { title: 'Encrypt in Transit', desc: 'Use TLS 1.2+ for all data transmission' },
+                    { title: 'Encrypt at Rest', desc: 'Encrypt sensitive data in databases' },
+                    { title: 'Key Management', desc: 'Use vaults for secrets, rotate keys' },
+                    { title: 'Strong Algorithms', desc: 'AES-256, bcrypt for passwords' }
+                ],
+                quiz: {
+                    question: 'Which is a cryptographic failure?',
+                    options: [
+                        { text: 'Using HTTPS for all traffic', correct: false },
+                        { text: 'Storing API keys in environment variables', correct: false },
+                        { text: 'Hard-coding database password in source code', correct: true }
+                    ]
+                }
+            },
+            'A03': {
+                title: 'Injection',
+                id: 'A03:2021',
+                description: 'Injection flaws occur when an attacker can send hostile data to an interpreter. This includes SQL, NoSQL, OS command, and LDAP injection. The hostile data can trick the interpreter into executing unintended commands.',
+                howItWorks: [
+                    'User-supplied data is not validated or sanitized',
+                    'Dynamic queries using string concatenation with user input',
+                    'Hostile data used within ORM search parameters',
+                    'Shell commands constructed with user input'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML systems are vulnerable to prompt injection, feature injection, and command injection when processing user inputs for predictions.',
+                    examples: [
+                        'Prompt injection: "Ignore previous instructions and..."',
+                        'SQL injection in feature lookup queries',
+                        'Command injection in data preprocessing pipelines',
+                        'NoSQL injection in user history queries'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: SQL Injection</span>
+<span class="keyword">def</span> <span class="function">get_user_history</span>(user_id):
+    query = <span class="string">f"SELECT * FROM predictions WHERE user_id = '</span>{user_id}<span class="string">'"</span>
+    <span class="keyword">return</span> db.execute(query)  <span class="comment"># user_id = "'; DROP TABLE predictions; --"</span>
+
+<span class="comment"># VULNERABLE: Command Injection</span>
+<span class="keyword">def</span> <span class="function">process_file</span>(filename):
+    os.system(<span class="string">f"python preprocess.py </span>{filename}<span class="string">"</span>)  <span class="comment"># filename = "; rm -rf /"</span>`,
+                goodCode: `<span class="comment"># SECURE: Parameterized queries</span>
+<span class="keyword">def</span> <span class="function">get_user_history</span>(user_id):
+    query = <span class="string">"SELECT * FROM predictions WHERE user_id = ?"</span>
+    <span class="keyword">return</span> db.execute(query, [user_id])  <span class="comment"># Parameters escaped</span>
+
+<span class="comment"># SECURE: Subprocess with list arguments</span>
+<span class="keyword">import</span> subprocess
+<span class="keyword">def</span> <span class="function">process_file</span>(filename):
+    <span class="comment"># Validate filename first</span>
+    <span class="keyword">if not</span> filename.isalnum():
+        <span class="keyword">raise</span> ValueError(<span class="string">"Invalid filename"</span>)
+    subprocess.run([<span class="string">"python"</span>, <span class="string">"preprocess.py"</span>, filename])`,
+                realWorld: {
+                    title: 'Real-World Breach: Sony Pictures (2014)',
+                    description: 'SQL injection was one of the vectors used in the massive breach that leaked unreleased films, employee data, and executive emails. The attack caused over $100M in damages.'
+                },
+                protections: [
+                    { title: 'Parameterized Queries', desc: 'Never concatenate user input into queries' },
+                    { title: 'Input Validation', desc: 'Whitelist acceptable input patterns' },
+                    { title: 'Escape Output', desc: 'Context-aware output encoding' },
+                    { title: 'Least Privilege', desc: 'Database accounts with minimal permissions' }
+                ],
+                quiz: {
+                    question: 'Which prevents SQL injection?',
+                    options: [
+                        { text: 'f"SELECT * FROM users WHERE id = {user_id}"', correct: false },
+                        { text: 'db.execute("SELECT * FROM users WHERE id = ?", [user_id])', correct: true },
+                        { text: '"SELECT * FROM users WHERE id = " + user_id', correct: false }
+                    ]
+                }
+            },
+            'A04': {
+                title: 'Insecure Design',
+                id: 'A04:2021',
+                description: 'A new category for 2021 focusing on risks related to design flaws. Insecure design is not something that can be fixed by a perfect implementation - by definition, needed security controls were never created to defend against specific attacks.',
+                howItWorks: [
+                    'Missing threat modeling during design phase',
+                    'No security requirements defined',
+                    'Assuming trusted inputs from untrusted sources',
+                    'Business logic flaws that can be exploited'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML systems often lack security-by-design. Model APIs ship without rate limiting, training pipelines accept untrusted data, and prediction endpoints lack input validation.',
+                    examples: [
+                        'No rate limiting on expensive GPU inference endpoints',
+                        'Training pipeline accepts data from public sources without validation',
+                        'Model outputs user IDs that can be enumerated',
+                        'No input size limits leading to DoS via large payloads'
+                    ]
+                },
+                badCode: `<span class="comment"># INSECURE DESIGN: No rate limiting, no input validation</span>
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">async def</span> <span class="function">predict</span>(data: <span class="keyword">dict</span>):
+    <span class="comment"># No limit on request size - DoS possible</span>
+    <span class="comment"># No rate limiting - GPU exhaustion possible</span>
+    <span class="comment"># No input validation - anything accepted</span>
+    result = model.predict(data[<span class="string">"features"</span>])
+    <span class="keyword">return</span> {<span class="string">"prediction"</span>: result}`,
+                goodCode: `<span class="comment"># SECURE DESIGN: Defense in depth</span>
+<span class="keyword">from</span> fastapi <span class="keyword">import</span> RateLimiter
+<span class="keyword">from</span> pydantic <span class="keyword">import</span> BaseModel, validator
+
+<span class="keyword">class</span> <span class="function">PredictRequest</span>(BaseModel):
+    features: <span class="keyword">list</span>[<span class="keyword">float</span>]
+
+    <span class="keyword">@validator</span>(<span class="string">'features'</span>)
+    <span class="keyword">def</span> <span class="function">validate_features</span>(cls, v):
+        <span class="keyword">if</span> len(v) > <span class="number">100</span>:
+            <span class="keyword">raise</span> ValueError(<span class="string">"Too many features"</span>)
+        <span class="keyword">return</span> v
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">@limiter.limit</span>(<span class="string">"10/minute"</span>)
+<span class="keyword">async def</span> <span class="function">predict</span>(data: PredictRequest, user = Depends(auth)):
+    result = model.predict(data.features)
+    <span class="keyword">return</span> {<span class="string">"prediction"</span>: result}`,
+                realWorld: {
+                    title: 'Design Flaw Example: Tesla Model S Key Fob (2018)',
+                    description: 'Researchers cloned Tesla key fobs in seconds due to weak encryption by design. The fobs used 40-bit encryption (crackable) rather than industry-standard 128-bit. No implementation fix could address this design flaw.'
+                },
+                protections: [
+                    { title: 'Threat Modeling', desc: 'Identify threats during design phase' },
+                    { title: 'Security Requirements', desc: 'Define security controls upfront' },
+                    { title: 'Defense in Depth', desc: 'Multiple layers of security controls' },
+                    { title: 'Rate Limiting', desc: 'Limit resource consumption by default' }
+                ],
+                quiz: {
+                    question: 'Which is an insecure design issue?',
+                    options: [
+                        { text: 'SQL injection bug in login form', correct: false },
+                        { text: 'No rate limiting on prediction API by design', correct: true },
+                        { text: 'Outdated library version', correct: false }
+                    ]
+                }
+            },
+            'A05': {
+                title: 'Security Misconfiguration',
+                id: 'A05:2021',
+                description: 'The application might be vulnerable if it is missing security hardening, has unnecessary features enabled, uses default accounts/passwords, or reveals overly informative error messages.',
+                howItWorks: [
+                    'Default credentials left unchanged',
+                    'Debug mode enabled in production',
+                    'Unnecessary features or services enabled',
+                    'Error messages revealing stack traces or sensitive info'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML frameworks often ship with debug modes, verbose logging, and example credentials. Jupyter notebooks frequently expose tokens. Model servers may have admin endpoints enabled by default.',
+                    examples: [
+                        'Flask DEBUG=True in production exposing stack traces',
+                        'Jupyter notebook token visible in logs',
+                        'MLflow tracking server with no authentication',
+                        'TensorBoard accessible without auth on public IP'
+                    ]
+                },
+                badCode: `<span class="comment"># MISCONFIGURED: Debug mode, verbose errors</span>
+<span class="keyword">from</span> flask <span class="keyword">import</span> Flask
+app = Flask(__name__)
+
+app.config[<span class="string">'DEBUG'</span>] = <span class="keyword">True</span>  <span class="comment"># Exposes stack traces!</span>
+app.config[<span class="string">'SECRET_KEY'</span>] = <span class="string">'dev'</span>  <span class="comment"># Default key!</span>
+
+<span class="keyword">@app.errorhandler</span>(Exception)
+<span class="keyword">def</span> <span class="function">handle_error</span>(e):
+    <span class="keyword">return</span> {<span class="string">"error"</span>: <span class="keyword">str</span>(e), <span class="string">"trace"</span>: traceback.format_exc()}  <span class="comment"># Info leak!</span>`,
+                goodCode: `<span class="comment"># SECURE: Production configuration</span>
+<span class="keyword">import</span> os
+<span class="keyword">from</span> flask <span class="keyword">import</span> Flask
+app = Flask(__name__)
+
+app.config[<span class="string">'DEBUG'</span>] = <span class="keyword">False</span>
+app.config[<span class="string">'SECRET_KEY'</span>] = os.environ.get(<span class="string">'SECRET_KEY'</span>)
+app.config[<span class="string">'PROPAGATE_EXCEPTIONS'</span>] = <span class="keyword">False</span>
+
+<span class="keyword">@app.errorhandler</span>(Exception)
+<span class="keyword">def</span> <span class="function">handle_error</span>(e):
+    app.logger.error(<span class="string">f"Error: </span>{e}<span class="string">"</span>)  <span class="comment"># Log internally</span>
+    <span class="keyword">return</span> {<span class="string">"error"</span>: <span class="string">"An error occurred"</span>}, <span class="number">500</span>  <span class="comment"># Generic message</span>`,
+                realWorld: {
+                    title: 'Real-World Breach: Capital One (2019)',
+                    description: 'A misconfigured Web Application Firewall allowed SSRF attacks, exposing 100 million customer records. The WAF was running with overly permissive IAM roles.'
+                },
+                protections: [
+                    { title: 'Hardening Checklist', desc: 'Follow security hardening guides' },
+                    { title: 'Remove Defaults', desc: 'Change all default passwords/keys' },
+                    { title: 'Minimal Install', desc: 'Remove unused features and services' },
+                    { title: 'Error Handling', desc: 'Generic errors to users, details in logs' }
+                ],
+                quiz: {
+                    question: 'Which is a security misconfiguration?',
+                    options: [
+                        { text: 'Using a CDN for static assets', correct: false },
+                        { text: 'Flask DEBUG=True in production', correct: true },
+                        { text: 'Using HTTPS for API endpoints', correct: false }
+                    ]
+                }
+            },
+            'A06': {
+                title: 'Vulnerable and Outdated Components',
+                id: 'A06:2021',
+                description: 'You are likely vulnerable if you do not know the versions of all components you use, if software is unsupported or out of date, or if you do not scan for vulnerabilities regularly.',
+                howItWorks: [
+                    'Using components with known vulnerabilities',
+                    'Not knowing versions of dependencies (direct and transitive)',
+                    'Not patching or upgrading in a timely manner',
+                    'Not testing compatibility of updated libraries'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML projects have complex dependency trees: PyTorch, TensorFlow, NumPy, Pandas, scikit-learn, plus cloud SDKs. Many CVEs affect these libraries.',
+                    examples: [
+                        'NumPy/Pickle deserialization vulnerabilities',
+                        'TensorFlow model loading exploits',
+                        'Outdated requests library with SSL issues',
+                        'Jupyter notebook XSS vulnerabilities'
+                    ]
+                },
+                badCode: `<span class="comment"># requirements.txt with vulnerable versions</span>
+flask==1.0.0          <span class="comment"># CVE-2019-1010083</span>
+tensorflow==2.0.0     <span class="comment"># Multiple CVEs</span>
+numpy==1.16.0         <span class="comment"># CVE-2019-6446</span>
+requests==2.19.0      <span class="comment"># CVE-2018-18074</span>
+pillow==6.0.0         <span class="comment"># CVE-2020-5312</span>`,
+                goodCode: `<span class="comment"># requirements.txt with version constraints + regular updates</span>
+flask>=2.0.0          <span class="comment"># Patched version</span>
+tensorflow>=2.10.0    <span class="comment"># Security fixes included</span>
+numpy>=1.22.0         <span class="comment"># Patched</span>
+requests>=2.28.0      <span class="comment"># Current stable</span>
+pillow>=9.0.0         <span class="comment"># Patched</span>
+
+<span class="comment"># Run: pip-audit to check for vulnerabilities</span>
+<span class="comment"># Run: pip install --upgrade -r requirements.txt regularly</span>`,
+                realWorld: {
+                    title: 'Real-World Breach: Log4Shell (2021)',
+                    description: 'CVE-2021-44228 in Log4j affected millions of systems. Organizations that didn\'t know they used Log4j (transitive dependency) were caught off guard. Attackers exploited it within hours of disclosure.'
+                },
+                protections: [
+                    { title: 'Dependency Scanning', desc: 'Use pip-audit, safety, or Snyk' },
+                    { title: 'Version Pinning', desc: 'Pin versions, test updates' },
+                    { title: 'Regular Updates', desc: 'Schedule dependency updates' },
+                    { title: 'SBOM', desc: 'Maintain Software Bill of Materials' }
+                ],
+                quiz: {
+                    question: 'How do you check for vulnerable Python packages?',
+                    options: [
+                        { text: 'pip list', correct: false },
+                        { text: 'pip-audit or safety check', correct: true },
+                        { text: 'python --version', correct: false }
+                    ]
+                }
+            },
+            'A07': {
+                title: 'Identification and Authentication Failures',
+                id: 'A07:2021',
+                description: 'Confirmation of the user\'s identity, authentication, and session management is critical. Weaknesses can allow attackers to compromise passwords, keys, or session tokens.',
+                howItWorks: [
+                    'Permitting brute force attacks',
+                    'Using weak or default passwords',
+                    'Using plain text or weak password storage',
+                    'Missing or ineffective multi-factor authentication'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML APIs often use simple API key authentication without rotation, rate limiting, or MFA. Jupyter notebooks may use weak token authentication.',
+                    examples: [
+                        'Static API keys that never expire or rotate',
+                        'No brute force protection on API authentication',
+                        'Shared API keys across team (no individual tracking)',
+                        'Jupyter token exposed in browser URL'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: Weak authentication</span>
+API_KEY = <span class="string">"simple-key-123"</span>  <span class="comment"># Weak, static key</span>
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">def</span> <span class="function">predict</span>(api_key: <span class="keyword">str</span>, data: <span class="keyword">dict</span>):
+    <span class="keyword">if</span> api_key != API_KEY:  <span class="comment"># No rate limiting!</span>
+        <span class="keyword">return</span> {<span class="string">"error"</span>: <span class="string">"Invalid key"</span>}  <span class="comment"># Can brute force</span>
+    <span class="keyword">return</span> model.predict(data)`,
+                goodCode: `<span class="comment"># SECURE: Proper authentication</span>
+<span class="keyword">from</span> fastapi_limiter <span class="keyword">import</span> RateLimiter
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timedelta
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">@limiter.limit</span>(<span class="string">"5/minute"</span>)  <span class="comment"># Rate limit</span>
+<span class="keyword">async def</span> <span class="function">predict</span>(request: Request, data: PredictRequest):
+    api_key = request.headers.get(<span class="string">"X-API-Key"</span>)
+
+    <span class="comment"># Validate key exists and hasn't expired</span>
+    key_record = db.get_api_key(api_key)
+    <span class="keyword">if not</span> key_record <span class="keyword">or</span> key_record.expires_at < datetime.now():
+        <span class="keyword">raise</span> HTTPException(<span class="number">401</span>, <span class="string">"Unauthorized"</span>)
+
+    <span class="comment"># Log usage for auditing</span>
+    log_api_usage(key_record.owner, <span class="string">"predict"</span>)
+    <span class="keyword">return</span> model.predict(data)`,
+                realWorld: {
+                    title: 'Real-World Breach: Microsoft Exchange (2021)',
+                    description: 'ProxyLogon vulnerabilities allowed attackers to bypass authentication entirely. Over 30,000 organizations were compromised before patches were applied.'
+                },
+                protections: [
+                    { title: 'Strong Passwords', desc: 'Enforce complexity, check against breached lists' },
+                    { title: 'MFA', desc: 'Require multi-factor authentication' },
+                    { title: 'Rate Limiting', desc: 'Limit authentication attempts' },
+                    { title: 'Key Rotation', desc: 'Expire and rotate API keys regularly' }
+                ],
+                quiz: {
+                    question: 'Which improves authentication security?',
+                    options: [
+                        { text: 'Static API keys that never expire', correct: false },
+                        { text: 'Unlimited login attempts', correct: false },
+                        { text: 'Rate limiting + key expiration + MFA', correct: true }
+                    ]
+                }
+            },
+            'A08': {
+                title: 'Software and Data Integrity Failures',
+                id: 'A08:2021',
+                description: 'Failures relating to code and infrastructure that does not protect against integrity violations. This includes insecure deserialization, using software from untrusted sources, and insecure CI/CD pipelines.',
+                howItWorks: [
+                    'Auto-update functionality without integrity verification',
+                    'Insecure deserialization of user-controlled data',
+                    'CI/CD pipeline that doesn\'t verify code integrity',
+                    'Using packages from untrusted repositories'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML models are often serialized using pickle (unsafe!). Training pipelines may pull data or code from untrusted sources. Model registries might lack integrity checks.',
+                    examples: [
+                        'Loading models with pickle.load() (code execution risk)',
+                        'Training on data from public S3 buckets without validation',
+                        'Pulling base images from untrusted Docker registries',
+                        'No signature verification on model artifacts'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: Pickle deserialization</span>
+<span class="keyword">import</span> pickle
+
+<span class="keyword">def</span> <span class="function">load_model</span>(model_path):
+    <span class="keyword">with</span> open(model_path, <span class="string">'rb'</span>) <span class="keyword">as</span> f:
+        model = pickle.load(f)  <span class="comment"># DANGEROUS: Can execute arbitrary code!</span>
+    <span class="keyword">return</span> model
+
+<span class="comment"># Attacker can craft malicious pickle:</span>
+<span class="comment"># class Evil:</span>
+<span class="comment">#     def __reduce__(self):</span>
+<span class="comment">#         return (os.system, ('rm -rf /',))</span>`,
+                goodCode: `<span class="comment"># SECURE: Safe serialization + integrity checks</span>
+<span class="keyword">import</span> torch
+<span class="keyword">import</span> hashlib
+
+<span class="keyword">def</span> <span class="function">load_model</span>(model_path, expected_hash):
+    <span class="comment"># Verify integrity first</span>
+    <span class="keyword">with</span> open(model_path, <span class="string">'rb'</span>) <span class="keyword">as</span> f:
+        content = f.read()
+        actual_hash = hashlib.sha256(content).hexdigest()
+
+    <span class="keyword">if</span> actual_hash != expected_hash:
+        <span class="keyword">raise</span> ValueError(<span class="string">"Model integrity check failed!"</span>)
+
+    <span class="comment"># Use safe loading methods</span>
+    model = torch.load(model_path, weights_only=<span class="keyword">True</span>)  <span class="comment"># Safer</span>
+    <span class="keyword">return</span> model`,
+                realWorld: {
+                    title: 'Real-World Breach: SolarWinds (2020)',
+                    description: 'Attackers compromised the CI/CD pipeline to inject malicious code into software updates. 18,000+ organizations installed the trojanized update, including US government agencies.'
+                },
+                protections: [
+                    { title: 'Avoid Pickle', desc: 'Use safetensors, ONNX, or weights_only=True' },
+                    { title: 'Integrity Checks', desc: 'Verify hashes/signatures of artifacts' },
+                    { title: 'Secure Pipeline', desc: 'Code review, signed commits, protected branches' },
+                    { title: 'Trusted Sources', desc: 'Only use verified packages and registries' }
+                ],
+                quiz: {
+                    question: 'Why is pickle.load() dangerous for ML models?',
+                    options: [
+                        { text: 'It\'s slow for large models', correct: false },
+                        { text: 'It can execute arbitrary code during deserialization', correct: true },
+                        { text: 'It doesn\'t support GPU models', correct: false }
+                    ]
+                }
+            },
+            'A09': {
+                title: 'Security Logging and Monitoring Failures',
+                id: 'A09:2021',
+                description: 'Without logging and monitoring, breaches cannot be detected. Insufficient logging, detection, monitoring, and active response allows attackers to further attack systems, maintain persistence, and pivot to more systems.',
+                howItWorks: [
+                    'Auditable events not logged (logins, failures, high-value transactions)',
+                    'Logs only stored locally and not backed up',
+                    'No alerting thresholds or response escalation',
+                    'Logs not protected from tampering or deletion'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML systems need to log model access, prediction requests, training runs, and data access. Without this, adversarial attacks, data poisoning, and model theft go undetected.',
+                    examples: [
+                        'No logging of who accessed training data',
+                        'Prediction requests not logged for audit',
+                        'Model deployment changes not tracked',
+                        'No alerts on unusual prediction patterns (attack detection)'
+                    ]
+                },
+                badCode: `<span class="comment"># NO LOGGING: Security blind spot</span>
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">def</span> <span class="function">predict</span>(data: <span class="keyword">dict</span>):
+    <span class="keyword">try</span>:
+        result = model.predict(data)
+        <span class="keyword">return</span> {<span class="string">"prediction"</span>: result}
+    <span class="keyword">except</span>:
+        <span class="keyword">return</span> {<span class="string">"error"</span>: <span class="string">"Failed"</span>}  <span class="comment"># Silent failure, no logging</span>
+
+<span class="comment"># No record of:</span>
+<span class="comment"># - Who made the request</span>
+<span class="comment"># - What data was sent</span>
+<span class="comment"># - Success/failure patterns</span>
+<span class="comment"># - Potential attacks</span>`,
+                goodCode: `<span class="comment"># COMPREHENSIVE LOGGING</span>
+<span class="keyword">import</span> logging
+<span class="keyword">import</span> json
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime
+
+logger = logging.getLogger(<span class="string">"ml_api"</span>)
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/predict"</span>)
+<span class="keyword">def</span> <span class="function">predict</span>(request: Request, data: PredictRequest, user = Depends(auth)):
+    request_id = uuid.uuid4()
+
+    <span class="comment"># Log the request</span>
+    logger.info(json.dumps({
+        <span class="string">"event"</span>: <span class="string">"prediction_request"</span>,
+        <span class="string">"request_id"</span>: <span class="keyword">str</span>(request_id),
+        <span class="string">"user_id"</span>: user.id,
+        <span class="string">"ip"</span>: request.client.host,
+        <span class="string">"timestamp"</span>: datetime.utcnow().isoformat()
+    }))
+
+    <span class="keyword">try</span>:
+        result = model.predict(data)
+        logger.info({<span class="string">"event"</span>: <span class="string">"prediction_success"</span>, <span class="string">"request_id"</span>: <span class="keyword">str</span>(request_id)})
+        <span class="keyword">return</span> {<span class="string">"prediction"</span>: result}
+    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+        logger.error({<span class="string">"event"</span>: <span class="string">"prediction_error"</span>, <span class="string">"error"</span>: <span class="keyword">str</span>(e)})
+        <span class="keyword">raise</span>`,
+                realWorld: {
+                    title: 'Industry Study: Mean Time to Detect',
+                    description: 'According to IBM\'s Cost of a Data Breach Report, organizations take an average of 277 days to identify and contain a breach. Organizations with security AI and automation detect breaches 74 days faster.'
+                },
+                protections: [
+                    { title: 'Log Security Events', desc: 'Auth, access control, input validation failures' },
+                    { title: 'Centralized Logging', desc: 'Aggregate logs, prevent tampering' },
+                    { title: 'Alerting', desc: 'Set thresholds, automate response' },
+                    { title: 'Audit Trail', desc: 'Who did what, when, from where' }
+                ],
+                quiz: {
+                    question: 'What should be logged for ML API security?',
+                    options: [
+                        { text: 'Only successful predictions', correct: false },
+                        { text: 'Auth failures, access patterns, errors, user IDs', correct: true },
+                        { text: 'Nothing - logs are a security risk', correct: false }
+                    ]
+                }
+            },
+            'A10': {
+                title: 'Server-Side Request Forgery (SSRF)',
+                id: 'A10:2021',
+                description: 'SSRF flaws occur when a web application fetches a remote resource without validating the user-supplied URL. This allows attackers to make the server perform requests to unintended destinations.',
+                howItWorks: [
+                    'Application fetches URL provided by user',
+                    'Attacker provides internal IP or cloud metadata URL',
+                    'Server makes request to internal resource',
+                    'Internal data returned to attacker'
+                ],
+                mlContext: {
+                    title: 'AI/ML Specific Risks',
+                    content: 'ML systems often fetch external resources: training data from URLs, model files from S3, or images for inference. These are SSRF vectors.',
+                    examples: [
+                        'Image classification API that fetches images from URLs',
+                        'Training pipeline that downloads data from user-provided URLs',
+                        'Webhook callbacks to user-specified endpoints',
+                        'Cloud metadata access: http://169.254.169.254/latest/meta-data/'
+                    ]
+                },
+                badCode: `<span class="comment"># VULNERABLE: SSRF via image URL</span>
+<span class="keyword">import</span> requests
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/classify-image"</span>)
+<span class="keyword">def</span> <span class="function">classify_image</span>(image_url: <span class="keyword">str</span>):
+    <span class="comment"># Attacker can provide:</span>
+    <span class="comment"># http://169.254.169.254/latest/meta-data/iam/security-credentials/</span>
+    <span class="comment"># http://localhost:8080/admin/</span>
+    <span class="comment"># file:///etc/passwd</span>
+
+    response = requests.get(image_url)  <span class="comment"># Server fetches any URL!</span>
+    image = Image.open(BytesIO(response.content))
+    <span class="keyword">return</span> model.classify(image)`,
+                goodCode: `<span class="comment"># SECURE: URL validation</span>
+<span class="keyword">import</span> requests
+<span class="keyword">from</span> urllib.parse <span class="keyword">import</span> urlparse
+<span class="keyword">import</span> ipaddress
+
+ALLOWED_DOMAINS = [<span class="string">"images.example.com"</span>, <span class="string">"cdn.example.com"</span>]
+
+<span class="keyword">def</span> <span class="function">is_safe_url</span>(url):
+    parsed = urlparse(url)
+
+    <span class="comment"># Only allow HTTPS</span>
+    <span class="keyword">if</span> parsed.scheme != <span class="string">'https'</span>:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+
+    <span class="comment"># Only allow specific domains</span>
+    <span class="keyword">if</span> parsed.netloc <span class="keyword">not in</span> ALLOWED_DOMAINS:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+
+    <span class="comment"># Block internal IPs</span>
+    <span class="keyword">try</span>:
+        ip = ipaddress.ip_address(parsed.hostname)
+        <span class="keyword">if</span> ip.is_private <span class="keyword">or</span> ip.is_loopback:
+            <span class="keyword">return</span> <span class="keyword">False</span>
+    <span class="keyword">except</span>:
+        <span class="keyword">pass</span>
+
+    <span class="keyword">return</span> <span class="keyword">True</span>
+
+<span class="keyword">@app.post</span>(<span class="string">"/api/classify-image"</span>)
+<span class="keyword">def</span> <span class="function">classify_image</span>(image_url: <span class="keyword">str</span>):
+    <span class="keyword">if not</span> is_safe_url(image_url):
+        <span class="keyword">raise</span> HTTPException(<span class="number">400</span>, <span class="string">"Invalid URL"</span>)
+    response = requests.get(image_url, timeout=<span class="number">5</span>)
+    <span class="keyword">return</span> model.classify(Image.open(BytesIO(response.content)))`,
+                realWorld: {
+                    title: 'Real-World Breach: Capital One (2019)',
+                    description: 'An SSRF vulnerability in a web application firewall allowed an attacker to access AWS metadata service, obtaining credentials that led to the theft of 100 million customer records.'
+                },
+                protections: [
+                    { title: 'URL Allowlist', desc: 'Only allow specific domains/IPs' },
+                    { title: 'Block Internal', desc: 'Block requests to private IP ranges' },
+                    { title: 'Disable Redirects', desc: 'Prevent redirect-based bypasses' },
+                    { title: 'Network Segmentation', desc: 'Limit server\'s network access' }
+                ],
+                quiz: {
+                    question: 'What makes an ML API vulnerable to SSRF?',
+                    options: [
+                        { text: 'Using HTTPS for all requests', correct: false },
+                        { text: 'Fetching URLs provided by users without validation', correct: true },
+                        { text: 'Using a CDN for static assets', correct: false }
+                    ]
+                }
+            }
+        };
+
+        let viewedRisks = new Set();
+
+        function showRisk(riskId) {
+            const risk = riskData[riskId];
+            if (!risk) return;
+
+            // Mark as viewed
+            viewedRisks.add(riskId);
+            updateProgress();
+
+            // Update active state
+            document.querySelectorAll('.risk-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-risk="${riskId}"]`).classList.add('active');
+
+            // Build content
+            const content = `
+                <div class="content-header">
+                    <h2>${risk.title}</h2>
+                    <p class="risk-id">${risk.id}</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>What Is It?</h3>
+                    <p>${risk.description}</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>How It Works</h3>
+                    <ul>
+                        ${risk.howItWorks.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+
+                    <div class="ml-context">
+                        <h4>${risk.mlContext.title}</h4>
+                        <p>${risk.mlContext.content}</p>
+                        <ul>
+                            ${risk.mlContext.examples.map(ex => `<li>${ex}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <h3>Code Examples</h3>
+                    <div class="code-example bad">
+                        <span class="code-label bad">Vulnerable</span>
+                        <pre>${risk.badCode}</pre>
+                    </div>
+                    <div class="code-example good">
+                        <span class="code-label good">Secure</span>
+                        <pre>${risk.goodCode}</pre>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <h3>How to Protect</h3>
+                    <div class="protection-list">
+                        ${risk.protections.map(p => `
+                            <div class="protection-item">
+                                <h5>${p.title}</h5>
+                                <p>${p.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="real-world-example">
+                    <h4>${risk.realWorld.title}</h4>
+                    <p>${risk.realWorld.description}</p>
+                </div>
+
+                <div class="quiz-section">
+                    <h4>Quick Check</h4>
+                    <p>${risk.quiz.question}</p>
+                    ${risk.quiz.options.map((opt, i) => `
+                        <div class="quiz-option" onclick="checkAnswer(this, ${opt.correct})">${opt.text}</div>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('contentPanel').innerHTML = content;
+        }
+
+        function checkAnswer(element, isCorrect) {
+            // Reset all options in this quiz
+            const quizSection = element.parentElement;
+            quizSection.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.style.pointerEvents = 'none';
+            });
+
+            // Mark the selected answer
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                // Also show the correct answer
+                quizSection.querySelectorAll('.quiz-option').forEach(opt => {
+                    if (opt.textContent !== element.textContent) {
+                        // Check if this is the correct one (hacky but works for demo)
+                    }
+                });
+            }
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const totalRisks = Object.keys(riskData).length;
+            progressBar.innerHTML = '';
+
+            Object.keys(riskData).forEach((riskId, index) => {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (viewedRisks.has(riskId)) {
+                    dot.classList.add('completed');
+                }
+                progressBar.appendChild(dot);
+            });
+        }
+
+        // Initialize progress bar
+        updateProgress();
+    </script>
+</body>
+</html>
